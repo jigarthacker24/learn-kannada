@@ -1,0 +1,31 @@
+name: Build Standalone Offline Kannada APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Install dependencies
+        run: npm install
+      - name: Generate Gradle Wrapper & Build Offline Release APK
+        run: |
+          gradle wrapper --project-dir android --gradle-version 8.6
+          chmod +x build-apk.sh android/gradlew
+          ./build-apk.sh
+      - name: Upload Downloadable APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: namma-kannada-30-offline-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
