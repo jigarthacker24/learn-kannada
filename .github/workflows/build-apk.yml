@@ -17,13 +17,21 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
       - name: Install dependencies
         run: npm install
-      - name: Generate Gradle Wrapper & Build Offline Release APK
+      - name: Generate Keystore & Build Offline Release APK with Gradle 8.6
         run: |
-          gradle wrapper --project-dir android --gradle-version 8.6
-          chmod +x build-apk.sh android/gradlew
-          ./build-apk.sh
+          gradle --version
+          if [ ! -f android/app/debug.keystore ]; then
+            keytool -genkeypair -v -storetype PKCS12 -keystore android/app/debug.keystore               -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000               -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          cd android
+          gradle assembleRelease
       - name: Upload Downloadable APK Artifact
         uses: actions/upload-artifact@v4
         with:
