@@ -17,7 +17,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -28,7 +27,9 @@ jobs:
         run: |
           gradle --version
           if [ ! -f android/app/debug.keystore ]; then
-            keytool -genkeypair -v -storetype PKCS12 -keystore android/app/debug.keystore               -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000               -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+            keytool -genkeypair -v -storetype PKCS12 -keystore android/app/debug.keystore \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
           fi
           cd android
           gradle assembleRelease
